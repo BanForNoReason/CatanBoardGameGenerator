@@ -11,7 +11,7 @@ const wide = matchMedia("(min-width: 1000px)");
 
 const geometry = { standard: buildGeometry("standard"), expanded: buildGeometry("expanded") };
 const state = {
-  mode: "standard", view: "2d", panel: "", tab: "spots", heat: false, tapped: false,
+  mode: "standard", view: "2d", panel: "", tab: "spots", map: "off", tapped: false, bare: false,
   selected: null, resource: null, number: null, // at most one of these is set
   motion: !matchMedia("(prefers-reduced-motion: reduce)").matches,
   rules: { hotApart: true, numbersApart: false, resourcesApart: false, desertsApart: true, shufflePorts: false },
@@ -26,13 +26,14 @@ try {
   if (saved.mode in geometry) state.mode = saved.mode;
   if (saved.view === "3d") state.view = "3d";
   state.tapped = saved.tapped === true;
+  if (["off", "best", "heat"].includes(saved.map)) state.map = saved.map;
   if (typeof saved.motion === "boolean") state.motion = saved.motion;
   RULES.forEach((k) => { if (typeof saved.rules?.[k] === "boolean") state.rules[k] = saved.rules[k]; });
   Object.keys(geometry).forEach((m) => { if (fits(m, saved.boards?.[m])) state.boards[m] = saved.boards[m]; });
 } catch { /* private mode or old data: start fresh */ }
 const save = () => {
-  const { mode, view, motion, tapped, rules, boards } = state;
-  try { localStorage.setItem(STORE, JSON.stringify({ mode, view, motion, tapped, rules, boards })); } catch { /* not essential */ }
+  const { mode, view, motion, tapped, map, rules, boards } = state;
+  try { localStorage.setItem(STORE, JSON.stringify({ mode, view, motion, tapped, map, rules, boards })); } catch { /* not essential */ }
 };
 
 const geo = () => geometry[state.mode];
@@ -46,7 +47,7 @@ const pick = (p) => {
     if (d < near) [near, best] = [d, id];
   });
   select(best);
-  if (best !== null && state.panel === "stats" && !wide.matches) $("panel").scrollTop = 0;
+  if (best !== null && state.panel === "stats") $("panel").scrollTop = 0;
 };
 const flat = createView2D($("view2d"), pick);
 let solid = null;
@@ -90,16 +91,17 @@ function litTiles() {
 }
 
 function drawMarks() {
-  const showing = (state.panel === "stats" || wide.matches) && state.tab === "spots";
+  // Best spots stay off the board unless someone turns them on, and only show with Stats open
+  const map = state.panel === "stats" && state.tab === "spots" && !state.bare ? state.map : "off";
   const top = ranked[0].score;
   view().setOverlay({
-    spots: showing && !state.heat ? spots.map((s) => s.id) : [],
-    dots: showing && !state.heat,
-    heat: showing && state.heat ? ranked.map((s) => ({ id: s.id, t: Math.max(0, s.score / top) ** 1.4 })) : null,
+    spots: map === "best" ? spots.map((s) => s.id) : [],
+    dots: map === "best",
+    heat: map === "heat" ? ranked.map((s) => ({ id: s.id, t: Math.max(0, s.score / top) ** 1.4 })) : null,
     house: state.selected, lit: litTiles(),
   });
-  $("undo").hidden = !state.previous[state.mode] || (state.panel !== "" && !wide.matches);
-  $("hint").hidden = state.tapped || (state.panel !== "" && !wide.matches);
+  $("undo").hidden = !state.previous[state.mode] || state.bare || (state.panel !== "" && !wide.matches);
+  $("hint").hidden = state.tapped || state.bare || (state.panel !== "" && !wide.matches);
   drawStats();
   drawCard();
 }
@@ -125,12 +127,18 @@ function drawStats() {
   const active = document.activeElement?.closest?.("#stats [data-id], #stats [data-resource], #stats [data-number]")?.dataset;
   each("[data-tab]", (b) => b.setAttribute("aria-selected", b.dataset.tab === state.tab));
   each("[data-page]", (p) => { p.hidden = p.dataset.page !== state.tab; });
-  each("[data-map]", (b) => b.setAttribute("aria-pressed", (b.dataset.map === "heat") === state.heat));
-  $("scale").hidden = !state.heat;
-  $("spotsHelp").textContent = `Tap a row, or any ${state.heat ? "circle" : "white dot"} on the board.`;
+  each("[data-map]", (b) => b.setAttribute("aria-pressed", b.dataset.map === state.map));
+  $("scale").hidden = state.map !== "heat";
+  $("scoreHelp").hidden = state.map === "off" && state.selected === null;
+  $("spotsHelp").textContent = {
+    off: "Best spots are hidden. Tap any corner on the board to check it yourself, or turn on Best 6.",
+    best: "Tap a row, or any white dot on the board.",
+    heat: "Tap a row, or any circle on the board.",
+  }[state.map];
 
-  const own = state.selected !== null && !spots.some((s) => s.id === state.selected);
-  $("spots").innerHTML = (own ? spotRow(cornerStats(geo(), board(), state.selected)) : "") + spots.map((s, i) => spotRow(s, i + 1)).join("");
+  const listed = state.map === "off" ? [] : spots;
+  const own = state.selected !== null && !listed.some((s) => s.id === state.selected);
+  $("spots").innerHTML = (own ? spotRow(cornerStats(geo(), board(), state.selected)) : "") + listed.map((s, i) => spotRow(s, i + 1)).join("");
 
   const rows = resourceStats(board()).sort((a, b) => b.chance - a.chance || b.pips - a.pips);
   $("supplySummary").innerHTML = `<b>${NAMES[rows[0].resource]}</b> comes up the most on this board. <b>${NAMES[rows[4].resource]}</b> is the hardest to get.`;
@@ -160,7 +168,7 @@ function drawStats() {
 
 function drawCard() {
   const card = $("card");
-  card.hidden = state.selected === null || (state.panel !== "" && !wide.matches);
+  card.hidden = state.selected === null || state.panel === "stats" || (state.panel !== "" && !wide.matches);
   if (card.hidden) return;
   const s = cornerStats(geo(), board(), state.selected);
   card.innerHTML = `<div class="chips">${chips(s.tiles)}${s.port ? `<span class="port">${portName(s.port)}</span>` : ""}</div>
@@ -242,6 +250,23 @@ each("[data-view]", (b) => b.addEventListener("click", () => {
   showView().then(save);
 }));
 each("[data-panel]", (b) => b.addEventListener("click", () => setPanel(state.panel === b.dataset.panel ? "" : b.dataset.panel)));
+// The 3D camera grabs every press on the board, which would swallow taps on buttons above it
+each("#stage > button, #card", (el) => el.addEventListener("pointerdown", (e) => e.stopPropagation()));
+each("[data-close]", (b) => b.addEventListener("click", () => {
+  const from = state.panel;
+  setPanel("");
+  document.querySelector(`[data-panel="${from}"]`).focus({ preventScroll: true });
+}));
+/** Hide every control and leave just the board. */
+function setBare(on) {
+  state.bare = on;
+  $("app").classList.toggle("bare", on);
+  $("showMenus").hidden = !on;
+  setPanel("");
+  $(on ? "showMenus" : "hideMenus").focus({ preventScroll: true });
+}
+$("hideMenus").addEventListener("click", () => setBare(true));
+$("showMenus").addEventListener("click", () => setBare(false));
 RULES.forEach((key) => {
   $(key).checked = state.rules[key];
   $(key).addEventListener("change", (e) => {
@@ -262,7 +287,7 @@ $("motion").addEventListener("change", (e) => {
   solid?.setMotion(state.motion);
   save();
 });
-each("[data-map]", (b) => b.addEventListener("click", () => { state.heat = b.dataset.map === "heat"; drawMarks(); }));
+each("[data-map]", (b) => b.addEventListener("click", () => { state.map = b.dataset.map; drawMarks(); save(); }));
 each("[data-tab]", (b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
 document.querySelector(".tabs").addEventListener("keydown", (e) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -280,7 +305,9 @@ $("stats").addEventListener("click", (e) => {
 $("card").addEventListener("click", (e) => { if (e.target.closest(".close")) select(null); });
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (state.selected !== null) select(null); else setPanel("");
+  if (state.selected !== null) select(null);
+  else if (state.bare) setBare(false);
+  else setPanel("");
 });
 wide.addEventListener("change", drawMarks);
 

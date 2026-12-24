@@ -20,9 +20,20 @@ h2 { font-size: 21px; line-height: 1.15; font-weight: 800; text-wrap: balance; }
 /* One screen: bar, board, panel, dock */
 .app { position: relative; isolation: isolate; height: 100vh; height: 100svh; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); overflow: hidden; background: var(--sea); }
 .installed .app { height: 100vh; height: 100dvh; }
-.bar { z-index: 2; display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; gap: 8px 10px; padding: calc(var(--top) + 10px) var(--right) 6px var(--left); color: #fff; }
-.bar h1 { font-size: 20px; line-height: 1.1; font-weight: 800; }
+/* Rows are pinned so hiding a part never moves the others */
+.app > * { grid-column: 1; }
+.app > .bar { grid-row: 1; }
+.app > .stage { grid-row: 2; }
+.app > .panel { grid-row: 3; }
+.app > .dock { grid-row: 4; }
+.bar { z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: calc(var(--top) + 10px) var(--right) 6px var(--left); color: #fff; }
+.bar h1 { flex: 1 0 auto; font-size: clamp(17px, 5.1vw, 20px); line-height: 1.1; font-weight: 800; white-space: nowrap; }
+.bar .switch:last-child { margin-left: auto; }
 .games { color: #fff; font-size: 15px; justify-self: end; padding: 9px 0; }
+.tidy { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: #fff; }
+.tidy svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.bare .bar, .bare .dock, .bare .panel { display: none !important; }
+.undo.menu { bottom: calc(var(--bottom) + 16px); }
 .switch { display: flex; background: var(--deep); border-radius: 12px; padding: 3px; }
 .switch button { min-height: 38px; padding: 0 13px; border-radius: 9px; color: #fff; font-weight: 600; font-size: 15px; white-space: nowrap; }
 .switch [aria-pressed="true"] { background: #fff; color: var(--ink); }
@@ -104,7 +115,10 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 
 /* Stats */
 .panel[data-open="stats"] { height: 47vh; height: 47svh; }
-.tabs { position: sticky; top: -18px; z-index: 1; display: grid; grid-template-columns: repeat(3, auto); margin: -18px calc(var(--right) * -1) 14px calc(var(--left) * -1); padding: 8px var(--right) 0 var(--left); background: #fff; border-bottom: 2px solid var(--line); }
+.head { position: sticky; top: -18px; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: -18px calc(var(--right) * -1) 14px calc(var(--left) * -1); padding: 8px 8px 0 var(--left); background: #fff; border-bottom: 2px solid var(--line); }
+.head h2 { padding-block: 12px; }
+.shut { flex: none; width: 44px; height: 44px; margin-left: 4px; border-radius: 12px; font-size: 30px; line-height: 1; color: var(--quiet); }
+.tabs { flex: 1; display: grid; grid-template-columns: repeat(3, auto); }
 .tabs button { min-height: 46px; margin-bottom: -2px; border-bottom: 4px solid transparent; font-size: 17px; font-weight: 700; color: var(--quiet); }
 .tabs [aria-selected="true"] { color: var(--ink); border-color: var(--red); }
 #stats .note { margin: 0; }
@@ -173,29 +187,27 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 
 /* Phones on their side */
 @media (max-height: 520px) and (max-width: 999px) {
-  .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, auto); }
-  .bar { grid-template-columns: 1fr auto auto; grid-column: 1 / -1; padding-block: calc(var(--top) + 4px) 4px; }
+  .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+  .app > .bar { grid-column: 1 / -1; padding-block: calc(var(--top) + 4px) 4px; }
   .games { display: none; }
-  .stage { grid-area: 2 / 1 / 4 / 2; }
-  .panel, .panel[data-open="stats"] { height: auto; }
-  .panel { grid-area: 2 / 2; width: 340px; max-height: none; border-radius: 16px 0 0 0; }
-  .dock { grid-area: 3 / 2; width: 340px; padding-bottom: calc(var(--bottom) + 10px); }
+  .app > .stage { grid-area: 2 / 1 / 4 / 2; }
+  .app > .panel { grid-area: 2 / 2; width: 340px; height: auto; max-height: none; border-radius: 16px 0 0 0; }
+  .app > .dock { grid-area: 3 / 2; width: 340px; padding-bottom: calc(var(--bottom) + 10px); }
 }
 
-/* Desktop: rules and stats stay open beside the board */
+/* Desktop: the open panel sits beside the board */
 @media (min-width: 1000px) {
-  .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 400px; }
-  .bar { grid-template-columns: 1fr auto auto auto; gap: 14px; padding: 16px 24px 8px; }
+  .app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+  .bar { gap: 14px; padding: 16px 24px 8px; }
   .bar h1 { font-size: 26px; }
+  .bar .switch:last-child { margin-left: 0; }
   .games { order: 3; }
+  .tidy { order: 4; }
   .board2d { inset: 8px 24px; width: calc(100% - 48px); height: calc(100% - 16px); }
-  .panel, .panel[data-open="stats"] { height: auto; }
-  .panel { grid-area: 1 / 2 / 4 / 3; display: block; max-height: none; border-radius: 0; padding: 26px 26px 32px; box-shadow: none; }
-  .panel section, .panel[data-open] section { display: block; }
-  #stats { margin-top: 26px; }
-  .tabs { top: -26px; margin: 0 -26px 14px; padding: 8px 26px 0; }
-  .panel[data-open] + .dock { background: none; box-shadow: none; }
-  .dock { grid-area: 3 / 1; grid-template-columns: 300px; justify-content: center; padding-bottom: 24px; }
-  .dock .side { display: none; }
+  .app > .panel { grid-area: 1 / 2 / 4 / 3; width: 400px; height: auto; max-height: none; border-radius: 0; padding: 18px 26px 32px; box-shadow: none; }
+  .head { margin-inline: -26px; padding-inline: 26px 14px; }
+  .panel:not([data-open=""]) + .dock { background: none; box-shadow: none; }
+  .panel:not([data-open=""]) + .dock .side[aria-expanded="false"] { background: #fff; }
+  .app > .dock { grid-row: 3; grid-template-columns: 78px 300px 78px; justify-content: center; padding-bottom: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

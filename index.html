@@ -43,6 +43,7 @@
       <header class="bar">
         <h1>Catan Board Generator</h1>
         <a class="games" href="mini-games/index.html">Mini games</a>
+        <button type="button" class="tidy" id="hideMenus" aria-label="Hide menus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" /></svg></button>
         <div class="switch" role="group" aria-label="Players">
           <button type="button" data-mode="standard">3–4 players</button>
           <button type="button" data-mode="expanded">5–6 players</button>
@@ -56,13 +57,14 @@
       <main class="stage" id="stage">
         <div id="view2d" class="view2d"></div>
         <p class="hint" id="hint" hidden>Tap any corner to see its odds</p>
+        <button type="button" class="undo menu" id="showMenus" hidden>Show menu</button>
         <button type="button" class="undo" id="undo" hidden>Last board</button>
         <div class="card" id="card" role="status" hidden></div>
       </main>
 
       <aside class="panel" id="panel" data-open="">
         <section id="options" aria-labelledby="options-title">
-          <h2 id="options-title">Board rules</h2>
+          <div class="head"><h2 id="options-title">Board rules</h2><button type="button" class="shut" data-close aria-label="Close panel">×</button></div>
           <label class="row"><span>Keep 6s and 8s apart</span><input type="checkbox" role="switch" id="hotApart" /></label>
           <label class="row"><span>Keep matching numbers apart</span><input type="checkbox" role="switch" id="numbersApart" /></label>
           <label class="row"><span>Keep matching resources apart</span><input type="checkbox" role="switch" id="resourcesApart" /></label>
@@ -77,20 +79,21 @@
         </section>
 
         <section id="stats" aria-label="Stats">
-          <div class="tabs" role="tablist" aria-label="Stats">
+          <div class="head"><div class="tabs" role="tablist" aria-label="Stats">
             <button type="button" role="tab" data-tab="spots">Best spots</button>
             <button type="button" role="tab" data-tab="resources">Resources</button>
             <button type="button" role="tab" data-tab="dice">Dice</button>
-          </div>
+          </div><button type="button" class="shut" data-close aria-label="Close panel">×</button></div>
           <div data-page="spots" role="tabpanel" aria-label="Best spots">
             <div class="switch light" role="group" aria-label="Show on the board">
+              <button type="button" data-map="off">Off</button>
               <button type="button" data-map="best">Best 6</button>
               <button type="button" data-map="heat">Heat map</button>
             </div>
             <p class="scale" id="scale"><span>Weak</span><i></i><span>Strong</span></p>
             <p class="note" id="spotsHelp"></p>
             <ol class="spots" id="spots"></ol>
-            <p class="note">Score adds up the dots on the numbers, 1 for each different resource, and 1 for a port. No two of the best 6 sit next to each other.</p>
+            <p class="note" id="scoreHelp">Score adds up the dots on the numbers, 1 for each different resource, and 1 for a port. No two of the best 6 sit next to each other.</p>
           </div>
           <div data-page="resources" role="tabpanel" aria-label="Resources">
             <p class="note" id="supplySummary"></p>
@@ -124,7 +127,7 @@
           <li>Pick <strong>3–4 players</strong> or <strong>5–6 players</strong>.</li>
           <li>Open <strong>Rules</strong> to keep matching numbers, matching resources or the deserts apart, or to shuffle the ports.</li>
           <li>Tap <strong>Generate</strong> until your group likes the board, then copy it onto the table.</li>
-          <li>Open <strong>Stats</strong> to see the best starting spots and how often each resource pays out.</li>
+          <li>Open <strong>Stats</strong> to see how often each resource pays out. Turn on <strong>Best 6</strong> there if you want the best starting spots marked on the board.</li>
         </ol>
       </section>
       <section id="faq">
