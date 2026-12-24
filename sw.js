@@ -1,12 +1,15 @@
 // Fresh files when online, the saved copy when offline or on slow wifi.
-const CACHE = "boardgen-2";
+const CACHE = "boardgen-3";
 const FILES = [
   "./", "index.html", "styles/app.css", "fonts/gabarito.woff2", "manifest.webmanifest",
   "js/app.js", "js/board.js", "js/art.js", "js/life.js", "js/water.js", "js/view2d.js", "js/view3d.js", "vendor/three.min.js",
   "images/icons/app-32.png", "images/icons/app-180.png", "images/icons/app-192.png", "images/icons/app-512.png",
-  "styles/index.css", "mini-games/index.html", "mini-games/mini-games.css",
-  "mini-games/imposter/index.html", "mini-games/imposter/app.js", "mini-games/imposter/style.css",
-  "mini-games/mafia/index.html", "mini-games/mafia/app.js", "mini-games/mafia/style.css",
+  "mini-games/index.html", "mini-games/mini-games.css", "mini-games/shared.js", "mini-games/players.js", "mini-games/faces.js",
+  "mini-games/art/glass.svg", "mini-games/art/mug.svg", "mini-games/art/moon.svg", "mini-games/art/stars.svg", "mini-games/art/hills.svg",
+  "mini-games/art/imposter-cover.svg", "mini-games/art/mafia-cover.svg",
+  "mini-games/imposter/index.html", "mini-games/imposter/app.js", "mini-games/imposter/game.js", "mini-games/imposter/manifest.webmanifest",
+  "mini-games/mafia/index.html", "mini-games/mafia/app.js", "mini-games/mafia/game.js", "mini-games/mafia/art.js", "mini-games/mafia/manifest.webmanifest",
+  "images/icons/imposter-32.png", "images/icons/imposter-180.png", "images/icons/mafia-32.png", "images/icons/mafia-180.png",
 ];
 
 addEventListener("install", (e) => {

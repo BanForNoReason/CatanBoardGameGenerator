@@ -1,76 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="imposter">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <link rel="stylesheet" href="../../styles/index.css" />
-    <link rel="stylesheet" href="./style.css" />
-    <script src="./app.js" defer></script>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Imposter Game | Social Deduction Word Cards (Save Players)</title>
+    <meta name="description" content="Play the Imposter word game on one phone. Everyone gets the secret word except the imposter. Save your players, pick word categories and deal again in one tap." />
+    <link rel="preload" href="../../fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../styles/app.css" />
+    <link rel="stylesheet" href="../mini-games.css" />
 
-    <meta
-      name="description"
-      content="Play an Imposter social deduction game with swipeable word cards. Save players, reveal roles, and run quick rounds on mobile or desktop."
-    />
+    <link rel="icon" href="../../images/icons/imposter-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="../../images/icons/imposter-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#1f6b52" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Imposter" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-    <meta
-      name="keywords"
-      content="imposter game, social deduction game, word game, role cards, party game, among us style game"
-    />
-
-    <!-- Favicons -->
-    <link rel="icon" href="/images/icons/favicon.ico" />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/images/icons/favicon-32x32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/images/icons/favicon-16x16.png"
-    />
-    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/images/icons/site.webmanifest" />
-    <meta name="theme-color" content="#2d1b2e" />
-
-    <!-- Canonical + Open Graph -->
-    <link
-      rel="canonical"
-      href="https://boardgenerator.com/mini-games/imposter/"
-    />
-    <meta
-      property="og:url"
-      content="https://boardgenerator.com/mini-games/imposter/"
-    />
+    <link rel="canonical" href="https://boardgenerator.com/mini-games/imposter/" />
+    <meta property="og:url" content="https://boardgenerator.com/mini-games/imposter/" />
     <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="Imposter Game | Social Deduction Word Cards (Save Players)"
-    />
-    <meta
-      property="og:description"
-      content="Swipe through word cards to reveal roles in the Imposter game. Save player names and run fast social deduction rounds."
-    />
-    <meta
-      property="og:image"
-      content="https://boardgenerator.com/images/icons/android-chrome-512x512.png"
-    />
-
-    <!-- Structured data -->
+    <meta property="og:title" content="Imposter Game | Social Deduction Word Cards (Save Players)" />
+    <meta property="og:description" content="Play the Imposter word game on one phone. Everyone gets the secret word except the imposter. Save your players, pick word categories and deal again in one tap." />
+    <meta property="og:image" content="https://boardgenerator.com/images/icons/imposter-512.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Imposter Game",
         "url": "https://boardgenerator.com/mini-games/imposter/",
+        "description": "Play the Imposter word game on one phone. Everyone gets the secret word except the imposter. Save your players, pick word categories and deal again in one tap.",
         "applicationCategory": "Game",
         "operatingSystem": "Any",
-        "description": "Online Imposter social deduction game using swipeable word cards, with saved player setup for quick rounds.",
         "creator": {
           "@type": "Organization",
           "name": "ChegTech"
@@ -78,239 +40,71 @@
       }
     </script>
   </head>
+  <body>
+    <div class="app" id="app">
+      <div class="scene" aria-hidden="true"></div>
+      <header class="bar">
+        <a class="knob" href="../index.html" aria-label="Mini games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></a>
+        <h1>Imposter</h1>
+        <button type="button" class="knob" data-panel="how" aria-controls="how" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.200c-1 .6-1.5 1.200-1.5 2.300M12 18.5v.1" /></svg></button>
+      </header>
 
-  <body class="mg-body">
-    <header>
-      <section class="navigation mg-nav">
-        <h1 class="navigation-title mg-title">MINI GAMES</h1>
-        <nav aria-label="Mini games navigation">
-          <ul class="navbar-list">
-            <li><a href="../index.html">All Games</a></li>
-            <li><a aria-current="page" href="./index.html">Imposter</a></li>
-            <li><a href="../mafia/index.html">Mafia</a></li>
-          </ul>
-        </nav>
-      </section>
-    </header>
-
-    <main class="mg-main">
-      <div class="mg-wrap" id="app">
-        <!-- SETUP -->
-        <section class="mg-card" id="setupView">
-          <div class="mg-card-header">
-            <h2>🕵️ The Imposter Word Game</h2>
-            <p class="mg-subtitle">
-              Add players, pick categories, then deal secret role cards. Swipe
-              to pass the device. Hold to reveal.
-            </p>
-          </div>
-
-          <div class="mg-grid">
-            <div class="mg-panel">
-              <h3>Players</h3>
-
-              <div class="mg-row mg-row-wrap">
-                <input
-                  id="playerName"
-                  class="mg-input"
-                  type="text"
-                  placeholder="Player name"
-                  autocomplete="off"
-                />
-                <button id="addPlayer" class="mg-btn" type="button">Add</button>
-                <button
-                  id="clearPlayers"
-                  class="mg-btn mg-btn-danger"
-                  type="button"
-                >
-                  Clear
-                </button>
-              </div>
-
-              <ul id="playerList" class="mg-list"></ul>
-              <p class="mg-hint" id="playersHint"></p>
-            </div>
-
-            <div class="mg-panel">
-              <h3>Settings</h3>
-
-              <label class="mg-label">
-                Imposters (max 3)
-                <div class="mg-row">
-                  <input
-                    id="imposterCount"
-                    type="range"
-                    min="1"
-                    max="3"
-                    value="1"
-                  />
-                  <span id="imposterCountValue" class="mg-pill">1</span>
-                </div>
-              </label>
-              <section class="mg-pool" aria-label="Word pool">
-                <div class="mg-row mg-row-wrap mg-pool-head">
-                  <h3 class="mg-h3">Word pool</h3>
-                  <label class="mg-checkbox mg-checkbox-inline">
-                    <input id="showWords" type="checkbox" />
-                    Show words (host only)
-                  </label>
-                </div>
-
-                <p class="mg-hint" id="poolHint">
-                  Categories are visible. Words stay hidden by default. Use
-                  “Show words” only if you’re managing the pool.
-                </p>
-
-                <div class="mg-row mg-row-wrap">
-                  <button
-                    id="newWord"
-                    class="mg-btn mg-btn-primary"
-                    type="button"
-                  >
-                    Pick new word
-                  </button>
-                  <button
-                    id="selectAllWords"
-                    class="mg-btn mg-btn-success"
-                    type="button"
-                  >
-                    Enable all
-                  </button>
-                  <button
-                    id="clearWords"
-                    class="mg-btn mg-btn-danger"
-                    type="button"
-                  >
-                    Disable all
-                  </button>
-                </div>
-
-                <div class="mg-pool-summary" id="poolSummary"></div>
-
-                <div
-                  id="wordSections"
-                  class="mg-word-sections"
-                  aria-label="Word pool by category"
-                ></div>
-              </section>
-            </div>
-          </div>
-
-          <div class="mg-panel mg-panel-wide">
-            <h3>Categories</h3>
-            <p class="mg-hint">
-              Pick one or more. If none are selected, all categories are used.
-            </p>
-            <div
-              id="categoryGrid"
-              class="mg-cat-grid"
-              aria-label="Categories"
-            ></div>
-          </div>
-
-          <div class="mg-row mg-row-wrap mg-actions">
-            <button id="startGame" class="mg-btn mg-btn-primary" type="button">
-              Deal roles
-            </button>
-            <p class="mg-hint" id="setupHint"></p>
-          </div>
+      <main class="stage" id="stage">
+        <section id="setup">
+          <form class="add" id="add" autocomplete="off">
+            <input id="name" maxlength="18" placeholder="Player name" aria-label="Player name" autocapitalize="words" enterkeyhint="done" />
+            <button class="piece">Add</button>
+          </form>
+          <p class="say" id="say" role="status"></p>
+          <ul class="photos" id="tags"></ul>
+          <button type="button" class="wipe" id="wipe" data-act="wipe" data-sure="Tap again to remove everyone">Remove everyone</button>
         </section>
+        <section id="play" hidden></section>
+      </main>
 
-        <!-- DECK -->
-        <section class="mg-card mg-hidden" id="deckView">
-          <div class="mg-deck-header">
-            <div>
-              <h2 id="deckTitle">Role Card</h2>
-              <p class="mg-subtitle">
-                Hand the phone to the next player. Hold the card to reveal.
-                Swipe to continue.
-              </p>
-            </div>
-            <div class="mg-row mg-row-wrap">
-              <span id="cardIndexChip" class="mg-pill"></span>
-            </div>
-          </div>
-
-          <div class="mg-deck">
-            <div class="mg-stack" id="stack">
-              <article
-                class="mg-swipe-card"
-                id="card"
-                tabindex="0"
-                aria-label="Player card"
-              >
-                <div class="mg-card-face mg-face-front">
-                  <div class="mg-face-top">
-                    <span class="mg-chip mg-chip-soft">Hold to reveal</span>
-                  </div>
-
-                  <h3 class="mg-player" id="cardPlayer">Player</h3>
-                  <p class="mg-instructions">
-                    Swipe to pass the device to the next player.
-                  </p>
-
-                  <div class="mg-swipe-hint">
-                    <span>←</span><span>Swipe</span><span>→</span>
-                  </div>
-                </div>
-
-                <div class="mg-card-face mg-face-back" aria-hidden="true">
-                  <div class="mg-face-top">
-                    <span class="mg-chip" id="roleChip">Role</span>
-                    <span class="mg-chip mg-chip-soft">Release to hide</span>
-                  </div>
-
-                  <h3 class="mg-secret" id="roleTitle">ROLE</h3>
-                  <div class="mg-word-big" id="secretWord">WORD</div>
-                  <p class="mg-role-desc" id="roleDesc"></p>
-
-                  <div class="mg-tip" id="roleTip"></div>
-                </div>
-              </article>
-            </div>
-          </div>
-
-          <div class="mg-row mg-row-wrap mg-actions">
-            <button id="next" class="mg-btn mg-btn-primary" type="button">
-              Next
-            </button>
-          </div>
+      <aside class="panel" id="panel" data-open="">
+        <section id="how" hidden aria-labelledby="how-title">
+          <div class="head"><h2 id="how-title">How to play</h2><button type="button" class="shut" data-close aria-label="Close panel">×</button></div>
+          <ol>
+            <li>Pass the phone around. Tap your card to flip it, and tap again to hide it.</li>
+            <li>Everyone sees the same word, except the imposter, who sees no word.</li>
+            <li>Take turns giving one clue about the word.</li>
+            <li>Talk it over and vote for the imposter.</li>
+            <li>House rule: an imposter who gets caught can still win by guessing the word.</li>
+          </ol>
         </section>
-
-        <!-- END -->
-        <section class="mg-card mg-hidden" id="endView">
-          <div class="mg-card-header">
-            <h2>Roles dealt ✅</h2>
-            <p class="mg-subtitle">
-              Everyone should now know their role. Start playing.
-            </p>
-          </div>
-
-          <div class="mg-grid">
-            <div class="mg-panel">
-              <h3>Next round</h3>
-              <p class="mg-hint">
-                Deal again to get a new random word and new random imposters
-                (same players & categories).
-              </p>
-              <button
-                id="nextRound"
-                class="mg-btn mg-btn-primary"
-                type="button"
-              >
-                Deal next round
-              </button>
-            </div>
-
-            <div class="mg-panel">
-              <h3>Reset</h3>
-              <button id="restart" class="mg-btn mg-btn-danger" type="button">
-                Start a new game
-              </button>
-            </div>
-          </div>
+        <section id="words" hidden aria-labelledby="words-title">
+          <div class="head"><h2 id="words-title">Words</h2><button type="button" class="shut" data-close aria-label="Close panel">×</button></div>
+          <p class="note">Each deal picks one at random and won't repeat until the list runs out.</p>
+          <div id="cats"></div>
         </section>
+      </aside>
+
+      <div class="base">
+        <div class="settings" id="settings"><div class="dial"><span>Imposters</span><div class="switch" role="group" aria-label="Number of imposters"><button type="button" data-act="imposters" data-key="1">1</button><button type="button" data-act="imposters" data-key="2">2</button><button type="button" data-act="imposters" data-key="3">3</button></div></div></div>
+        <nav class="dock" id="dock" aria-label="Game controls"></nav>
       </div>
-    </main>
+    </div>
+
+    <article class="about" id="about">
+      <section>
+        <h2>The Imposter word game on one phone</h2>
+        <p>Imposter is a party game for <strong>3 or more players</strong>. Everyone gets the same secret word except the imposter. Give clues, listen for whoever is bluffing, then vote.</p>
+      </section>
+      <section>
+        <h2>Imposter game questions</h2>
+        <h3>How many imposters should we use?</h3>
+        <p>Start with one. Try two or three once your group is bigger or wants a harder round.</p>
+        <h3>Can we choose the words?</h3>
+        <p>Yes. Open <strong>Words</strong> to switch whole categories on or off, or to turn off single words.</p>
+        <h3>What happens if the page reloads?</h3>
+        <p>Your players and the round you are in are saved on this phone, so the game picks up where it stopped.</p>
+        <h3>Does it work offline?</h3>
+        <p>Yes. Open it once, add it to your Home Screen, and it runs without a connection.</p>
+      </section>
+      <footer>© 2026 <a href="https://chegtech.com" target="_blank" rel="noopener">ChegTech</a> · <a href="../mafia/index.html">Mafia</a> · <a href="../../index.html">Catan board generator</a></footer>
+    </article>
+
+    <script type="module" src="app.js"></script>
   </body>
 </html>

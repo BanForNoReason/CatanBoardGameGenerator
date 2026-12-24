@@ -8,6 +8,9 @@ Live at https://boardgenerator.com/. Plain HTML, CSS and JavaScript modules. No 
 - `js/water.js`: the 2D sea.
 - `js/view2d.js`, `js/view3d.js`: the two board views. 3D loads only when opened.
 - `js/app.js`: controls, stats, saving and install.
+- `mini-games/shared.js`, `mini-games/players.js`: passing cards, timer, saving and names for both games.
+- `mini-games/faces.js`: the player portraits.
+- `mini-games/imposter/`, `mini-games/mafia/`: `game.js` holds the rules with no DOM, `app.js` the screens.
 - `sw.js`: offline support. Add new files to `FILES` and raise the `CACHE` number.
 - `vendor/three.min.js`: three.js 0.188.0, trimmed with esbuild.
 
