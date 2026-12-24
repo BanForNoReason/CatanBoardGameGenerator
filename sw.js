@@ -1,0 +1,29 @@
+// Fresh files when online, the saved copy when offline or on slow wifi.
+const CACHE = "boardgen-2";
+const FILES = [
+  "./", "index.html", "styles/app.css", "fonts/gabarito.woff2", "manifest.webmanifest",
+  "js/app.js", "js/board.js", "js/art.js", "js/life.js", "js/water.js", "js/view2d.js", "js/view3d.js", "vendor/three.min.js",
+  "images/icons/app-32.png", "images/icons/app-180.png", "images/icons/app-192.png", "images/icons/app-512.png",
+  "styles/index.css", "mini-games/index.html", "mini-games/mini-games.css",
+  "mini-games/imposter/index.html", "mini-games/imposter/app.js", "mini-games/imposter/style.css",
+  "mini-games/mafia/index.html", "mini-games/mafia/app.js", "mini-games/mafia/style.css",
+];
+
+addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => skipWaiting()));
+});
+addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => clients.claim()));
+});
+addEventListener("fetch", (e) => {
+  const { request } = e;
+  if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const saved = await cache.match(request, { ignoreSearch: true });
+    const fresh = fetch(request).then((r) => { if (r.ok) cache.put(request, r.clone()); return r; });
+    if (!saved) return fresh;
+    const slow = new Promise((resolve) => setTimeout(resolve, 2500, saved));
+    return Promise.race([fresh.catch(() => saved), slow]);
+  })());
+});

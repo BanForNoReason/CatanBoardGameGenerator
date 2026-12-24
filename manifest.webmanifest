@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Catan Board Generator",
+  "short_name": "Board Gen",
+  "description": "Fair boards for 3 to 6 players, with ports, best spots and a 3D view.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f6079",
+  "theme_color": "#0f6079",
+  "icons": [
+    { "src": "images/icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "images/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

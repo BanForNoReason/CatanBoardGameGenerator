@@ -2,53 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="styles/index.css" />
-
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Catan Board Generator | Quick & Fair Settlers of Catan Map</title>
+    <meta name="description" content="Make a fair Catan board in one tap for 3-4 or 5-6 players. See every port, the best starting spots and resource odds, in 2D or 3D. Works offline on your phone." />
+    <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles/app.css" />
 
-    <meta
-      name="description"
-      content="Use the ultimate Catan Board Generator for fast, fair, and randomized map setups for 3-4 and 5-6 players. Includes optimization options like blocking adjacent 6s & 8s."
-    />
-
-    <meta
-      name="keywords"
-      content="catan board generator, settlers of catan map generator, catan setup tool, catan randomizer"
-    />
-
-    <link rel="icon" href="./images/icons/favicon.ico" />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="./images/icons/favicon-32x32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="./images/icons/favicon-16x16.png"
-    />
-    <link rel="apple-touch-icon" href="./images/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="./images/icons/site.webmanifest" />
-    <meta name="theme-color" content="#2d1b2e" />
+    <link rel="icon" href="images/icons/app-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="images/icons/app-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0f6079" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Board Gen" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <link rel="canonical" href="https://boardgenerator.com/" />
     <meta property="og:url" content="https://boardgenerator.com/" />
     <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content="Catan Board Generator | Quick & Fair Settlers of Catan Map"
-    />
-    <meta
-      property="og:description"
-      content="Fast, fair Catan map generator for 3–4 and 5–6 players. Options to block adjacent 6s & 8s, control desert, and toggle ports."
-    />
-    <meta
-      property="og:image"
-      content="https://boardgenerator.com/images/icons/android-chrome-512x512.png"
-    />
+    <meta property="og:title" content="Catan Board Generator | Quick & Fair Settlers of Catan Map" />
+    <meta property="og:description" content="Fair Catan boards for 3-4 and 5-6 players, with ports, best starting spots and resource odds, in 2D or 3D." />
+    <meta property="og:image" content="https://boardgenerator.com/images/icons/app-512.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -56,179 +30,119 @@
         "name": "Catan Board Generator",
         "url": "https://boardgenerator.com/",
         "applicationCategory": "Game",
-        "description": "Online Catan board generator that creates fair, balanced Settlers of Catan maps for 3–4 and 5–6 players with options to separate 6s & 8s and control resource clustering.",
+        "description": "Online Catan board generator for 3-4 and 5-6 players with ports, best starting spots, resource odds and a 3D view.",
         "operatingSystem": "Any",
-        "creator": {
-          "@type": "Organization",
-          "name": "ChegTech"
-        }
+        "creator": { "@type": "Organization", "name": "ChegTech" }
       }
     </script>
   </head>
-  <body id="top">
-    <header>
-      <section class="navigation">
-        <h1 class="navigation-title">CATAN BOARD GENERATOR</h1>
-        <nav class="navbar">
-          <ul class="navbar-list">
-            <li><a href="#top">Generator</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#how-it-works">How it works</a></li>
-            <li><a href="#faq">FAQ</a></li>
-            <li><a href="./mini-games/index.html">Mini Games</a></li>
-          </ul>
-        </nav>
-      </section>
-    </header>
+  <body>
+    <div class="app" id="app">
+      <div id="view3d" class="view3d" hidden></div>
 
-    <main>
-      <div class="wrap">
-        <div class="toolbar">
-          <label for="boardType">Board:</label>
-          <select id="boardType" aria-label="Board type">
-            <option value="standard">Standard (3-4 Players)</option>
-            <option value="expanded">Expanded (5-6 Players)</option>
-          </select>
+      <header class="bar">
+        <h1>Catan Board Generator</h1>
+        <a class="games" href="mini-games/index.html">Mini games</a>
+        <div class="switch" role="group" aria-label="Players">
+          <button type="button" data-mode="standard">3–4 players</button>
+          <button type="button" data-mode="expanded">5–6 players</button>
+        </div>
+        <div class="switch" role="group" aria-label="View">
+          <button type="button" data-view="2d">2D</button>
+          <button type="button" data-view="3d">3D</button>
+        </div>
+      </header>
 
-          <div class="checks">
-            <label>
-              <input type="checkbox" id="block68" />
-              Block adjacent 6 & 8
-            </label>
-            <label>
-              <input type="checkbox" id="blockSame" />
-              Block identical numbers
-            </label>
-            <label>
-              <input type="checkbox" id="blockResource" />
-              Block same resources
-            </label>
-            <label id="blockDesertLabel" style="display: none">
-              <input type="checkbox" id="blockDesert" />
-              Block adjacent deserts
-            </label>
+      <main class="stage" id="stage">
+        <div id="view2d" class="view2d"></div>
+        <p class="hint" id="hint" hidden>Tap any corner to see its odds</p>
+        <button type="button" class="undo" id="undo" hidden>Last board</button>
+        <div class="card" id="card" role="status" hidden></div>
+      </main>
+
+      <aside class="panel" id="panel" data-open="">
+        <section id="options" aria-labelledby="options-title">
+          <h2 id="options-title">Board rules</h2>
+          <label class="row"><span>Keep 6s and 8s apart</span><input type="checkbox" role="switch" id="hotApart" /></label>
+          <label class="row"><span>Keep matching numbers apart</span><input type="checkbox" role="switch" id="numbersApart" /></label>
+          <label class="row"><span>Keep matching resources apart</span><input type="checkbox" role="switch" id="resourcesApart" /></label>
+          <label class="row" id="desertRow"><span>Keep the two deserts apart</span><input type="checkbox" role="switch" id="desertsApart" /></label>
+          <label class="row"><span>Shuffle the ports<small>Off keeps them where the box prints them</small></span><input type="checkbox" role="switch" id="shufflePorts" /></label>
+          <label class="row"><span>Moving scenery<small>Turn off to save battery</small></span><input type="checkbox" role="switch" id="motion" /></label>
+          <div class="install" id="install">
+            <h3>Save it as an app</h3>
+            <p id="installHelp"></p>
+            <button type="button" class="piece" id="installBtn" hidden>Install</button>
           </div>
-
-          <button id="regen">Generate</button>
-        </div>
-
-        <div class="canvas-container">
-          <figure>
-            <canvas
-              id="board"
-              width="1024"
-              height="768"
-              role="img"
-              aria-label="Interactive Catan board map generated by the tool"
-              aria-describedby="board-desc"
-              tabindex="0"
-            >
-              Your browser does not support canvas.
-            </canvas>
-            <figcaption id="board-desc" class="visually-hidden">
-              Generates fair, randomized Catan hex maps for 3–4 and 5–6 players.
-              Options include blocking adjacent 6s and 8s, desert control, and
-              same resources touching.
-            </figcaption>
-            <noscript>
-              <img
-                src="./images/icons/boardgenerator-transparent-1024.png"
-                alt="Catan board generator preview"
-              />
-            </noscript>
-          </figure>
-        </div>
-
-        <section id="about" class="content">
-          <h2>Online Catan Board Generator for Fair, Balanced Maps</h2>
-          <p>
-            This Catan board generator creates fast, fair layouts for
-            <strong>3–4 player</strong> and <strong>5–6 player</strong> games.
-            It spreads high-probability numbers (6s and 8s), balances resources,
-            and avoids brutal starter spots so everyone gets a fun game.
-          </p>
         </section>
 
-        <section id="how-it-works" class="content">
-          <h2>How to Use the Catan Map Generator</h2>
-          <ol>
-            <li>
-              Select <strong>Standard (3–4 players)</strong> or
-              <strong>Expanded (5–6 players)</strong>.
-            </li>
-            <li>
-              Choose options like <strong>Block adjacent 6 & 8</strong> or
-              <strong>Block same resources</strong>.
-            </li>
-            <li>
-              Click <strong>Generate</strong> until you find a layout your group
-              loves.
-            </li>
-          </ol>
-          <p>
-            The generator keeps the official Catan tile counts and number
-            tokens, while enforcing your chosen balance rules.
-          </p>
-          <p>
-            <strong>Note for 5–6 player expansion:</strong> If you enable all
-            constraint options simultaneously (especially
-            <strong>Block same resources</strong>), the generator may struggle
-            to create a valid board due to the high number of restrictions. If
-            this happens, try disabling one or more options to allow more
-            flexibility in board generation.
-          </p>
+        <section id="stats" aria-label="Stats">
+          <div class="tabs" role="tablist" aria-label="Stats">
+            <button type="button" role="tab" data-tab="spots">Best spots</button>
+            <button type="button" role="tab" data-tab="resources">Resources</button>
+            <button type="button" role="tab" data-tab="dice">Dice</button>
+          </div>
+          <div data-page="spots" role="tabpanel" aria-label="Best spots">
+            <div class="switch light" role="group" aria-label="Show on the board">
+              <button type="button" data-map="best">Best 6</button>
+              <button type="button" data-map="heat">Heat map</button>
+            </div>
+            <p class="scale" id="scale"><span>Weak</span><i></i><span>Strong</span></p>
+            <p class="note" id="spotsHelp"></p>
+            <ol class="spots" id="spots"></ol>
+            <p class="note">Score adds up the dots on the numbers, 1 for each different resource, and 1 for a port. No two of the best 6 sit next to each other.</p>
+          </div>
+          <div data-page="resources" role="tabpanel" aria-label="Resources">
+            <p class="note" id="supplySummary"></p>
+            <p class="heads" aria-hidden="true"><span>Resource and its numbers</span><span>Chance per roll</span></p>
+            <div class="supply" id="supply"></div>
+          </div>
+          <div data-page="dice" role="tabpanel" aria-label="Dice">
+            <p class="note" id="diceInfo" aria-live="polite"></p>
+            <div class="dice" id="dice"></div>
+          </div>
         </section>
+      </aside>
 
-        <section id="faq" class="content">
-          <h2>Catan Board Generator FAQ</h2>
+      <nav class="dock" aria-label="Board controls">
+        <button type="button" class="piece side" data-panel="options" aria-controls="options">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></svg>Rules</button>
+        <button type="button" class="piece go" id="generate">Generate</button>
+        <button type="button" class="piece side" data-panel="stats" aria-controls="stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11" /></svg>Stats</button>
+      </nav>
+    </div>
 
-          <h3>Does this follow official Settlers of Catan rules?</h3>
-          <p>
-            Yes. Tile and number distributions match the base game and 5–6
-            player expansion; the options only change how they are arranged on
-            the board.
-          </p>
+    <article class="about" id="about">
+      <section>
+        <h2>A fair Catan board in one tap</h2>
+        <p>This Catan board generator makes random maps for <strong>3–4 player</strong> and <strong>5–6 player</strong> games. It uses the tile, number and port counts from the box, and by default it keeps the 6s and 8s from touching.</p>
+      </section>
+      <section id="how-it-works">
+        <h2>How to use the Catan map generator</h2>
+        <ol>
+          <li>Pick <strong>3–4 players</strong> or <strong>5–6 players</strong>.</li>
+          <li>Open <strong>Rules</strong> to keep matching numbers, matching resources or the deserts apart, or to shuffle the ports.</li>
+          <li>Tap <strong>Generate</strong> until your group likes the board, then copy it onto the table.</li>
+          <li>Open <strong>Stats</strong> to see the best starting spots and how often each resource pays out.</li>
+        </ol>
+      </section>
+      <section id="faq">
+        <h2>Catan board generator FAQ</h2>
+        <h3>Does this follow the official Catan setup?</h3>
+        <p>The tile and number counts match the base game and the 5–6 player expansion. The rules you switch on only change how the pieces are arranged.</p>
+        <h3>Can 6s and 8s touch?</h3>
+        <p>Not while <strong>Keep 6s and 8s apart</strong> is on. Turn it off for a fully random board.</p>
+        <h3>Where do the ports go?</h3>
+        <p>By default they match the printed frame. Turn on <strong>Shuffle the ports</strong> and each harbor keeps its place while the port types swap around.</p>
+        <h3>How are the best starting spots picked?</h3>
+        <p>Each corner scores the probability dots on its numbers, plus 1 for each different resource and 1 for a port. It is a guide to production, so your own plan and turn order still matter.</p>
+        <h3>Does it work offline?</h3>
+        <p>Yes. Open the site once, add it to your Home Screen, and it runs without a connection.</p>
+      </section>
+      <footer>© <span id="year">2026</span> <a href="https://chegtech.com" target="_blank" rel="noopener">ChegTech</a> · <a href="mini-games/index.html">Mini games</a></footer>
+    </article>
 
-          <h3>Can 6s and 8s ever touch?</h3>
-          <p>
-            If <strong>Block adjacent 6 & 8</strong> is checked, the generator
-            keeps high-probability numbers separated for a more balanced map.
-          </p>
-        </section>
-      </div>
-    </main>
-
-    <!-- Scroll to Top Button -->
-    <button id="scrollToTop" aria-label="Scroll to top" title="Back to top">
-      ↑
-    </button>
-
-    <footer>
-      &copy; <span id="year"></span> <a href="https://chegtech.com" target="_blank" rel="noopener noreferrer">ChegTech</a>. All rights reserved.
-    </footer>
-
-    <script>
-      // Set current year
-      document.getElementById("year").textContent = new Date().getFullYear();
-
-      // Scroll to top functionality
-      const scrollToTopBtn = document.getElementById("scrollToTop");
-
-      window.addEventListener("scroll", () => {
-        if (window.pageYOffset > 300) {
-          scrollToTopBtn.classList.add("show");
-        } else {
-          scrollToTopBtn.classList.remove("show");
-        }
-      });
-
-      scrollToTopBtn.addEventListener("click", () => {
-        window.scrollTo({
-          top: 0,
-          behavior: "smooth",
-        });
-      });
-    </script>
-    <script src="app.js"></script>
+    <script type="module" src="js/app.js"></script>
   </body>
 </html>
