@@ -49,7 +49,7 @@ export function deal(names, mafia, extras, rng = Math.random) {
   return players;
 }
 
-const list = (names) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+const list = (names) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
 const STEPS = [
   { key: "mafia", team: true, ask: "Mafia, open your eyes. Who do you want gone?", act: "They point. Tap that house." },

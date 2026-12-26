@@ -187,7 +187,7 @@ const actions = {
   out() { move({ ...voteOut(g, g.vote), timer: null }); },
   night() { move({ ...g, phase: "night", night: g.night + 1, step: 0, picks: {}, solo: "" }); },
   finish() { move({ ...g, phase: "over" }); },
-  back() { g = past.at(-1); past = past.slice(0, -1); render(); },
+  back() { g = past[past.length - 1]; past = past.slice(0, -1); render(); },
   quit() { g = null; past = []; render(); },
   timer(m) { g.timer = startTimer(m); render(false); },
   timerPause() { g.timer = pauseTimer(g.timer); render(false); },

@@ -54,6 +54,7 @@ let solid = null;
 const view = () => (state.view === "3d" && solid ? solid : flat);
 
 async function showView() {
+  let failed = false;
   each("[data-view]", (b) => b.setAttribute("aria-pressed", b.dataset.view === state.view));
   if (state.view === "3d" && !solid) {
     $("app").classList.add("loading");
@@ -64,7 +65,7 @@ async function showView() {
       console.error(error);
       state.view = "2d";
       each("[data-view]", (b) => b.setAttribute("aria-pressed", b.dataset.view === state.view));
-      say("3D could not start on this device, so here is the 2D board.");
+      failed = true;
     }
     $("app").classList.remove("loading");
   }
@@ -74,6 +75,7 @@ async function showView() {
   solid?.setMotion(state.motion);
   $("app").classList.toggle("is3d", three);
   drawBoard(false);
+  if (failed) say("3D could not start on this device, so here is the 2D board."); // after drawing, which hides the card
 }
 
 let ranked = [], spots = [];

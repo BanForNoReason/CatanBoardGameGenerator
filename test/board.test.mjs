@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { LAYOUTS, PIPS, buildGeometry, generate, rankCorners, bestSpots, resourceStats, cornerStats } from "../js/board.js";
 
 const all = { hotApart: true, numbersApart: true, resourcesApart: true, desertsApart: true, shufflePorts: true };
@@ -67,4 +68,8 @@ test("a repeated number pays more but is not rolled more often", () => {
   assert.equal(s.chance, 9 / 36);
   assert.equal(s.kinds, 2);
   assert.equal(resourceStats(b).length, 5);
+});
+
+test("the 3D library has no static blocks, which break Safari before 16.4", () => {
+  assert.doesNotMatch(readFileSync(new URL("../vendor/three.min.js", import.meta.url), "utf8"), /static\s*\{/);
 });

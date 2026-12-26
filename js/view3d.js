@@ -290,6 +290,26 @@ export function createView3D(host, stage, onPick) {
   let reach = 5;
   let geo, tiles = [], tokens = [], facing = [], boats = [], movers = [];
   let dealt = 0, running = 0, loops = 0, motion = true, fitted = "", lastMove = 0, lastFrame = 0, clock = 0;
+
+  /* Slow phones step down to a lighter picture. 45 ms leaves room for Low Power Mode, which caps at 30 fps. */
+  const LIGHTER = [[1.5, 1024], [1, 512]];
+  let lastTick = 0, ticks = 0, spent = 0;
+  function watchSpeed(now) {
+    const gap = now - lastTick;
+    lastTick = now;
+    if (!LIGHTER.length || gap > 1000) { ticks = spent = 0; return; }
+    spent += Math.min(gap, 100); // one long hitch is not a slow phone
+    if (++ticks < 40) return;
+    const slow = spent / ticks > 45;
+    ticks = spent = 0;
+    if (!slow) return;
+    const [ratio, shadow] = LIGHTER.shift();
+    renderer.setPixelRatio(Math.min(devicePixelRatio, ratio));
+    sun.shadow.mapSize.set(shadow, shadow);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+    lastMove = now;
+  }
   controls.addEventListener("change", () => { lastMove = performance.now(); });
 
   const mesh = (g, m, shadow = true) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = shadow; return o; };
@@ -509,6 +529,7 @@ export function createView3D(host, stage, onPick) {
   function loop(now, id) {
     if (running !== id) return;
     requestAnimationFrame((t) => loop(t, id));
+    watchSpeed(now);
     controls.update();
     const busy = now - lastMove < 600 || now - dealt < 2200;
     if (!busy && (!motion || now - lastFrame < 30)) return; // 30 fps when idle saves battery
@@ -542,6 +563,7 @@ export function createView3D(host, stage, onPick) {
         const id = running = ++loops;
         fit(!fitted);
         fitted ||= "shown";
+        lastTick = 0;
         requestAnimationFrame((t) => loop(t, id));
       }
     },

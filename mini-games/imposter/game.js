@@ -53,7 +53,7 @@ export function deal({ players, imposters, cats, off, used = [] }, rng = Math.ra
   const words = pool(cats, off);
   if (players.length < 3 || !words.length) return null;
   let fresh = words.filter((w) => !used.includes(w));
-  if (!fresh.length) { fresh = words.filter((w) => w !== used.at(-1)); used = []; }
+  if (!fresh.length) { fresh = words.filter((w) => w !== used[used.length - 1]); used = []; }
   if (!fresh.length) fresh = words;
   const word = fresh[Math.floor(rng() * fresh.length)];
   const count = Math.min(imposters, maxImposters(players.length));

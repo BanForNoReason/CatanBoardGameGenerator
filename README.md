@@ -12,7 +12,7 @@ Live at https://boardgenerator.com/. Plain HTML, CSS and JavaScript modules. No 
 - `mini-games/faces.js`: the player portraits.
 - `mini-games/imposter/`, `mini-games/mafia/`: `game.js` holds the rules with no DOM, `app.js` the screens.
 - `sw.js`: offline support. Add new files to `FILES` and raise the `CACHE` number.
-- `vendor/three.min.js`: three.js 0.188.0, trimmed with esbuild.
+- `vendor/three.min.js`: three.js 0.188.0, trimmed with esbuild. Build it with `--target=ios15`, or 3D breaks on iPhones older than iOS 16.4.
 
 Run it: `python3 -m http.server` then open http://localhost:8000. Test it: `node --test test/*.test.mjs`.
 

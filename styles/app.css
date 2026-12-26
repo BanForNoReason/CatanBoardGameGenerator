@@ -136,7 +136,7 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .spots [aria-pressed="true"], .supply [aria-pressed="true"] { background: #fff3cf; }
 .rank { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--ink); background: var(--gold); font-size: 20px; font-weight: 800; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-weight: 700; }
-.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 5px; border-radius: 10px; background: color-mix(in srgb, var(--c) 34%, #fff); }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 5px; border-radius: 10px; background: linear-gradient(rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.66)) var(--c); }
 .chip b, .tokens b { display: grid; place-items: center; min-width: 27px; height: 27px; padding: 0 3px; border-radius: 14px; background: #fff; border: 2px solid var(--ink); font-size: 18px; line-height: 1; font-weight: 800; }
 .chip b.hot, .tokens b.hot { background: var(--red); border-color: var(--red); color: #fff; }
 .port { font-size: 14px; font-weight: 600; padding: 4px 8px; border-radius: 9px; background: var(--ink); color: #fff; white-space: nowrap; }

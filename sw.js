@@ -1,5 +1,5 @@
 // Fresh files when online, the saved copy when offline or on slow wifi.
-const CACHE = "boardgen-3";
+const CACHE = "boardgen-4";
 const FILES = [
   "./", "index.html", "styles/app.css", "fonts/gabarito.woff2", "manifest.webmanifest",
   "js/app.js", "js/board.js", "js/art.js", "js/life.js", "js/water.js", "js/view2d.js", "js/view3d.js", "vendor/three.min.js",
